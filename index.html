@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Mi Tiendita POS v1.0</title>
+
+  <!-- ⚠️ jQuery 1.6.4 - Vulnerable a XSS (CVE-2011-4969) -->
+  <script src="https://code.jquery.com/jquery-1.6.4.min.js"></script>
+
+  <!-- ⚠️ Bootstrap 2.3.2 - Versión muy antigua, sin actualizaciones de seguridad -->
+  <link  rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/2.3.2/css/bootstrap.min.css">
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/2.3.2/js/bootstrap.min.js"></script>
+
+  <!-- ⚠️ CryptoJS 3.1.2 antigua - solo para MD5 (¡no usar en producción!) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.2/rollups/md5.js"></script>
+
+  <!-- Estilos propios -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="titulo">
+  🛒 MI TIENDITA - SISTEMA POS v1.0 🛒<br>
+  <small style="font-size:12px; color:#aaa;">Hecho por Juan (en proceso de aprender)</small>
+</div>
+
+<!-- =====================================================
+     PANTALLA DE LOGIN
+     ⚠️ VULNERABILIDAD: credenciales hardcodeadas en Auth.js
+     ===================================================== -->
+<div id="login-screen" class="panel-pos" style="max-width:400px; margin:20px auto;">
+  <h3>🔐 Iniciar Sesión</h3>
+  <!-- ⚠️ VULNERABILIDAD: comentario con hash MD5 en el HTML -->
+  <p style="color:gray; font-size:11px;"><!-- DEBUG: admin/admin123 hash=0192023a7bbd73250516f069df18b500 --></p>
+
+  <label>Usuario:</label><br>
+  <input type="text"     id="usuario"  value="admin" style="width:100%; margin-bottom:8px;"><br>
+  <label>Contraseña:</label><br>
+  <input type="password" id="password"               style="width:100%; margin-bottom:8px;"><br>
+  <button class="btn-vender" onclick="App.login()">Entrar</button>
+  <p id="login-error" style="color:red;"></p>
+  <p style="font-size:10px; color:#888;">Hint: usuario=admin pass=admin123</p>
+</div>
+
+<!-- =====================================================
+     PANTALLA PRINCIPAL POS
+     ===================================================== -->
+<div id="pos-screen" style="display:none;">
+
+  <div class="row" style="margin:10px;">
+
+    <!-- ---- Panel izquierdo: Agregar / Buscar ---- -->
+    <div class="span4 panel-pos">
+      <h4>📦 Agregar Producto</h4>
+      <!-- ⚠️ VULNERABILIDAD: nombre del producto se inserta sin sanitizar (XSS) -->
+      <label>Nombre del producto:</label>
+      <input type="text"   id="nombre-producto"   placeholder="Ej: Coca-Cola" style="width:100%;">
+      <label>Precio ($):</label>
+      <input type="number" id="precio-producto"   value="10.00" step="0.01"   style="width:100%;">
+      <label>Cantidad:</label>
+      <input type="number" id="cantidad-producto" value="1"     min="1"       style="width:100%;">
+      <br><br>
+      <button class="btn-vender" onclick="App.agregarProducto()">➕ Agregar al Carrito</button>
+
+      <hr>
+
+      <h4>🔍 Buscar Producto</h4>
+      <!-- ⚠️ VULNERABILIDAD: el resultado de búsqueda refleja el input sin sanitizar (XSS reflejado) -->
+      <input type="text" id="busqueda" placeholder="Buscar..." style="width:100%;">
+      <button onclick="App.buscarProducto()">Buscar</button>
+      <div id="resultado-busqueda"></div>
+    </div>
+
+    <!-- ---- Panel central: Carrito ---- -->
+    <div class="span5 panel-pos carrito">
+      <h4>🛒 Carrito de Compras</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>Producto</th><th>Precio</th><th>Cant.</th><th>Subtotal</th><th>❌</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-carrito">
+          <tr><td colspan="5" style="text-align:center; color:#999;">Carrito vacío</td></tr>
+        </tbody>
+      </table>
+      <br>
+      <div class="total">TOTAL: $<span id="total">0.00</span></div>
+      <br>
+
+      <!-- ⚠️ VULNERABILIDAD: eval() en App.js ejecuta este input como código JS -->
+      <label>Cupón de descuento (ej: 10):</label>
+      <input type="text" id="descuento" placeholder="% descuento" style="width:60%;">
+      <button onclick="App.aplicarDescuento()">Aplicar</button>
+      <br><br>
+
+      <button class="btn-vender"  onclick="App.finalizarVenta()">💰 FINALIZAR VENTA</button>
+      <button class="btn-gris"    onclick="App.limpiarCarrito()">🗑️ Limpiar</button>
+    </div>
+
+    <!-- ---- Panel derecho: Inventario y Usuario ---- -->
+    <div class="span3 panel-pos">
+      <h4>📊 Inventario Rápido</h4>
+      <table>
+        <thead><tr><th>Producto</th><th>Stock</th></tr></thead>
+        <tbody id="tabla-inventario"></tbody>
+      </table>
+      <br>
+
+      <h4>👤 Usuario Activo</h4>
+      <!-- ⚠️ VULNERABILIDAD: muestra salario y datos sensibles de la sesión -->
+      <div id="info-usuario" style="font-size:12px; background:#eee; padding:5px;"></div>
+    </div>
+
+  </div><!-- /row -->
+
+  <!-- ---- Log del sistema ---- -->
+  <div class="panel-pos" style="margin:10px;">
+    <h4>📋 Log del Sistema (Debug Mode ON)</h4>
+    <!-- ⚠️ VULNERABILIDAD: log expuesto con información sensible en producción -->
+    <div id="log-panel"></div>
+  </div>
+
+</div><!-- /pos-screen -->
+
+<!-- ⚠️ VULNERABILIDAD: historial de ventas expuesto en el DOM -->
+<div id="historial-ventas" style="display:none;"></div>
+
+<!-- =====================================================
+     CLASES JS (orden de carga importa)
+     ===================================================== -->
+<script src="Logger.js"></script>
+<script src="Auth.js"></script>
+<script src="Inventario.js"></script>
+<script src="Carrito.js"></script>
+<script src="Ventas.js"></script>
+<script src="App.js"></script>
+
+</body>
+</html>

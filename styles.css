@@ -1,0 +1,93 @@
+/* ============================================================
+   styles.css - Estilos del Sistema POS Mi Tiendita
+   Estilo "principiante año 2000" para práctica de seguridad
+   ============================================================ */
+
+body {
+  background: #c0c0c0;
+  font-family: Arial, sans-serif;
+}
+
+.titulo {
+  background: navy;
+  color: yellow;
+  text-align: center;
+  padding: 10px;
+  font-size: 24px;
+}
+
+.panel-pos {
+  background: white;
+  border: 2px solid navy;
+  padding: 15px;
+  margin: 10px;
+}
+
+.carrito {
+  background: #ffffcc;
+  border: 1px solid orange;
+  padding: 10px;
+}
+
+.total {
+  font-size: 22px;
+  font-weight: bold;
+  color: red;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  background: navy;
+  color: white;
+  padding: 5px;
+}
+
+td {
+  border: 1px solid #999;
+  padding: 5px;
+}
+
+.btn-vender {
+  background: green;
+  color: white;
+  font-size: 18px;
+  padding: 8px 20px;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-gris {
+  background: gray;
+  color: white;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+}
+
+.btn-danger-custom {
+  background: red;
+  color: white;
+  border: none;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+
+/* ⚠️ Log del sistema visible en producción */
+#log-panel {
+  background: #111;
+  color: #0f0;
+  font-family: monospace;
+  padding: 10px;
+  height: 150px;
+  overflow-y: scroll;
+  font-size: 12px;
+}
+
+.alerta-roja {
+  color: red;
+  font-weight: bold;
+}
